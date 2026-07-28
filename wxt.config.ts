@@ -6,7 +6,7 @@ export default defineConfig({
     name: 'Lightsaber Slice',
     short_name: 'Slice',
     description: '在任意页面挥剑解压 — 划过即切',
-    permissions: ['activeTab'],
+    permissions: ['activeTab', 'storage'],
     commands: {
       'toggle-lightsaber': {
         suggested_key: {

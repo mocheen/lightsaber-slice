@@ -81,6 +81,30 @@ h1 {
   background: #ffffff;
 }
 
+.stats-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 2px solid #000000;
+  background: #000000;
+  color: #ffffff;
+}
+
+.stats-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.stats-value {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 .shortcut-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

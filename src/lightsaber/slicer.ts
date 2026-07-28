@@ -2,6 +2,9 @@
 // 不修改原 DOM 结构，仅切换 visibility 与注入临时克隆节点。
 // 分割线方向由入射向量决定，两半沿分割线法线方向飞散。
 
+import { browser } from 'wxt/browser';
+
+const SLICE_COUNT_STORAGE_KEY = 'lightsaberSliceCount';
 const WRAPPER_CLASS = 'lightsaber-slice-wrapper';
 
 // 元素尺寸上下限：太小看不见，太大克隆+动画太重
@@ -14,6 +17,16 @@ const RE_SLICE_COOLDOWN_MS = 1200;
 
 // 记录每个元素最近一次被切的时间，用于冷却判定
 const sliceTimestamps = new WeakMap<Element, number>();
+
+async function incrementSliceCount(): Promise<void> {
+  try {
+    const data = await browser.storage.local.get(SLICE_COUNT_STORAGE_KEY);
+    const current = (data[SLICE_COUNT_STORAGE_KEY] as number | undefined) ?? 0;
+    await browser.storage.local.set({ [SLICE_COUNT_STORAGE_KEY]: current + 1 });
+  } catch {
+    // 静默失败，不影响切割功能
+  }
+}
 
 export interface SliceOptions {
   /** 飞散动画时长（ms） */
@@ -158,6 +171,9 @@ export function sliceElement(el: Element, opts: SliceOptions = {}): void {
   if (rect.width > MAX_SLICE_SIZE || rect.height > MAX_SLICE_SIZE) return;
 
   sliceTimestamps.set(htmlEl, now);
+
+  // 累加斩痕计数
+  incrementSliceCount();
 
   const { duration = 600, restoreDelay = 1500 } = opts;
   const dx = opts.direction?.dx ?? 1;
