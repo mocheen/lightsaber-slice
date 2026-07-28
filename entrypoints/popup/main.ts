@@ -5,6 +5,8 @@ import {
 } from '../../src/lightsaber/messages';
 import './style.css';
 
+const SLICE_COUNT_STORAGE_KEY = 'lightsaberSliceCount';
+
 const app = document.querySelector<HTMLDivElement>('#app');
 
 if (!app) {
@@ -20,6 +22,11 @@ app.innerHTML = `
         <p>划过即切，解压神器</p>
       </div>
     </header>
+
+    <section class="stats-panel" aria-label="斩痕统计">
+      <div class="stats-label">斩痕</div>
+      <div id="slice-count" class="stats-value" aria-live="polite">0</div>
+    </section>
 
     <section class="shortcut-panel" aria-label="快捷键">
       <div class="shortcut-row">
@@ -53,8 +60,9 @@ app.innerHTML = `
 const toggleBtn = document.querySelector<HTMLButtonElement>('#toggle-btn');
 const statusText = document.querySelector<HTMLParagraphElement>('#status');
 const toggleStatus = document.querySelector<HTMLSpanElement>('.toggle-status');
+const sliceCountEl = document.querySelector<HTMLDivElement>('#slice-count');
 
-if (!toggleBtn || !statusText || !toggleStatus) {
+if (!toggleBtn || !statusText || !toggleStatus || !sliceCountEl) {
   throw new Error('Missing popup controls');
 }
 
@@ -62,10 +70,24 @@ const setStatus = (msg: string) => {
   statusText.textContent = msg;
 };
 
+const renderSliceCount = (count: number) => {
+  sliceCountEl.textContent = String(count);
+};
+
+const loadSliceCount = async () => {
+  try {
+    const data = await browser.storage.local.get(SLICE_COUNT_STORAGE_KEY);
+    renderSliceCount((data[SLICE_COUNT_STORAGE_KEY] as number | undefined) ?? 0);
+  } catch {
+    renderSliceCount(0);
+  }
+};
+
 const renderActive = (active: boolean) => {
+  console.log('[popup] renderActive:', active);
   toggleBtn.classList.toggle('is-active', active);
   toggleBtn.setAttribute('aria-pressed', String(active));
-  toggleStatus.textContent = active ? '已激活 · 点击关闭' : '激活光剑';
+  toggleStatus.textContent = active ? '光剑已激活' : '激活光剑';
 };
 
 const isMissingReceiverError = (error: unknown) => {
@@ -77,6 +99,7 @@ const isMissingReceiverError = (error: unknown) => {
 };
 
 const syncState = async () => {
+  console.log('[popup] syncState start');
   try {
     const [activeTab] = await browser.tabs.query({
       active: true,
@@ -84,16 +107,20 @@ const syncState = async () => {
     });
 
     if (!activeTab?.id) {
+      console.log('[popup] syncState: no active tab');
       setStatus('无法访问当前标签页');
       return;
     }
 
+    console.log('[popup] syncState: sending GET_STATE to tab', activeTab.id);
     const res = await browser.tabs.sendMessage(activeTab.id, {
       type: GET_LIGHTSABER_STATE_MESSAGE,
     });
 
+    console.log('[popup] syncState: response', res);
     renderActive(res?.active === true);
   } catch (error) {
+    console.log('[popup] syncState: error', error);
     if (isMissingReceiverError(error)) {
       setStatus('当前页面无法注入光剑');
     } else {
@@ -103,8 +130,8 @@ const syncState = async () => {
 };
 
 const handleToggle = async () => {
+  console.log('[popup] handleToggle start');
   toggleBtn.disabled = true;
-  setStatus('正在切换...');
 
   try {
     const [activeTab] = await browser.tabs.query({
@@ -113,23 +140,20 @@ const handleToggle = async () => {
     });
 
     if (!activeTab?.id) {
+      console.log('[popup] handleToggle: no active tab');
       setStatus('无法访问当前标签页');
       return;
     }
 
+    console.log('[popup] handleToggle: sending TOGGLE to tab', activeTab.id);
     const res = await browser.tabs.sendMessage(activeTab.id, {
       type: TOGGLE_LIGHTSABER_MESSAGE,
     });
 
-    const active = res?.active === true;
-    renderActive(active);
-    setStatus(active ? '光剑已激活，鼠标拖动挥剑' : '光剑已关闭');
-
-    if (active) {
-      // 激活后关闭 popup，让用户直接操作页面
-      window.close();
-    }
+    console.log('[popup] handleToggle: response', res);
+    renderActive(res?.active === true);
   } catch (error) {
+    console.log('[popup] handleToggle: error', error);
     if (isMissingReceiverError(error)) {
       setStatus('当前页面无法注入光剑（可能是浏览器内置页面）');
     } else {
@@ -144,4 +168,14 @@ toggleBtn.addEventListener('click', () => {
   void handleToggle();
 });
 
+// storage 变化时实时刷新斩痕数（popup 开着时也能看到累计）
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  const change = changes[SLICE_COUNT_STORAGE_KEY];
+  if (change) {
+    renderSliceCount((change.newValue as number | undefined) ?? 0);
+  }
+});
+
 void syncState();
+void loadSliceCount();
