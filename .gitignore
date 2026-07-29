@@ -34,3 +34,7 @@ web-ext-artifacts/
 *.njsproj
 *.sln
 *.sw?
+
+# Project specific
+.trae/
+store/
