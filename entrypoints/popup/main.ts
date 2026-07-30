@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser';
 import {
   TOGGLE_LIGHTSABER_MESSAGE,
+  TOGGLE_IDLE_MESSAGE,
   GET_LIGHTSABER_STATE_MESSAGE,
 } from '../../src/lightsaber/messages';
 import './style.css';
@@ -47,7 +48,15 @@ app.innerHTML = `
         <span>退出</span>
         <span class="key-combo"><kbd>Esc</kbd></span>
       </div>
+      <div class="shortcut-row">
+        <span>停止挂机</span>
+        <span class="key-combo"><kbd>移动鼠标</kbd></span>
+      </div>
     </section>
+
+    <button id="idle-btn" class="toggle-btn idle-btn" type="button" aria-pressed="false">
+      <span class="idle-status">挂机模式</span>
+    </button>
 
     <button id="toggle-btn" class="toggle-btn" type="button" aria-pressed="false">
       <span class="toggle-status">激活光剑</span>
@@ -58,11 +67,13 @@ app.innerHTML = `
 `;
 
 const toggleBtn = document.querySelector<HTMLButtonElement>('#toggle-btn');
+const idleBtn = document.querySelector<HTMLButtonElement>('#idle-btn');
 const statusText = document.querySelector<HTMLParagraphElement>('#status');
 const toggleStatus = document.querySelector<HTMLSpanElement>('.toggle-status');
+const idleStatus = document.querySelector<HTMLSpanElement>('.idle-status');
 const sliceCountEl = document.querySelector<HTMLDivElement>('#slice-count');
 
-if (!toggleBtn || !statusText || !toggleStatus || !sliceCountEl) {
+if (!toggleBtn || !idleBtn || !statusText || !toggleStatus || !idleStatus || !sliceCountEl) {
   throw new Error('Missing popup controls');
 }
 
@@ -88,6 +99,12 @@ const renderActive = (active: boolean) => {
   toggleBtn.classList.toggle('is-active', active);
   toggleBtn.setAttribute('aria-pressed', String(active));
   toggleStatus.textContent = active ? '光剑已激活' : '激活光剑';
+};
+
+const renderIdle = (idle: boolean) => {
+  idleBtn.classList.toggle('is-active', idle);
+  idleBtn.setAttribute('aria-pressed', String(idle));
+  idleStatus.textContent = idle ? '挂机中…' : '挂机模式';
 };
 
 const isMissingReceiverError = (error: unknown) => {
@@ -119,6 +136,7 @@ const syncState = async () => {
 
     console.log('[popup] syncState: response', res);
     renderActive(res?.active === true);
+    renderIdle(res?.idle === true);
   } catch (error) {
     console.log('[popup] syncState: error', error);
     if (isMissingReceiverError(error)) {
@@ -152,6 +170,7 @@ const handleToggle = async () => {
 
     console.log('[popup] handleToggle: response', res);
     renderActive(res?.active === true);
+    renderIdle(res?.idle === true);
   } catch (error) {
     console.log('[popup] handleToggle: error', error);
     if (isMissingReceiverError(error)) {
@@ -164,8 +183,43 @@ const handleToggle = async () => {
   }
 };
 
+const handleIdleToggle = async () => {
+  idleBtn.disabled = true;
+
+  try {
+    const [activeTab] = await browser.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+
+    if (!activeTab?.id) {
+      setStatus('无法访问当前标签页');
+      return;
+    }
+
+    const res = await browser.tabs.sendMessage(activeTab.id, {
+      type: TOGGLE_IDLE_MESSAGE,
+    });
+
+    renderActive(res?.active === true);
+    renderIdle(res?.idle === true);
+  } catch (error) {
+    if (isMissingReceiverError(error)) {
+      setStatus('当前页面无法注入光剑（可能是浏览器内置页面）');
+    } else {
+      setStatus('切换失败');
+    }
+  } finally {
+    idleBtn.disabled = false;
+  }
+};
+
 toggleBtn.addEventListener('click', () => {
   void handleToggle();
+});
+
+idleBtn.addEventListener('click', () => {
+  void handleIdleToggle();
 });
 
 // storage 变化时实时刷新斩痕数（popup 开着时也能看到累计）
