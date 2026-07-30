@@ -185,6 +185,24 @@ h1 {
   opacity: 0.5;
 }
 
+.idle-btn {
+  min-height: 36px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.idle-btn.is-active {
+  background: #22d3ee;
+  border-color: #22d3ee;
+  color: #000000;
+}
+
+.idle-btn.is-active:hover {
+  background: #000000;
+  color: #22d3ee;
+  border-color: #000000;
+}
+
 .status {
   min-height: 16px;
   color: #555555;

@@ -8,6 +8,7 @@ import {
   removeTrail,
   getRecentPoint,
 } from './trail';
+import { startIdle, stopIdle, isIdleActive } from './idle';
 
 let active = false;
 let slashing = false;
@@ -130,6 +131,8 @@ function blockEvent(e: Event): void {
 
 export function activate(): boolean {
   if (active) return false;
+  // 挂机模式与手动模式互斥：先停挂机
+  if (isIdleActive()) stopIdle();
   active = true;
 
   injectCursorStyle();
@@ -173,4 +176,25 @@ export function toggle(): boolean {
 
 export function isActive(): boolean {
   return active;
+}
+
+// ── 挂机模式 ──────────────────────────────────────────────
+
+export function activateIdle(): boolean {
+  if (isIdleActive()) return false;
+  // 互斥：先关手动模式
+  if (active) deactivate();
+  return startIdle();
+}
+
+export function deactivateIdle(): boolean {
+  return stopIdle();
+}
+
+export function toggleIdle(): boolean {
+  return isIdleActive() ? stopIdle() : activateIdle();
+}
+
+export function idleActive(): boolean {
+  return isIdleActive();
 }
