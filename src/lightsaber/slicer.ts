@@ -5,6 +5,7 @@
 import { browser } from 'wxt/browser';
 
 const SLICE_COUNT_STORAGE_KEY = 'lightsaberSliceCount';
+const BALANCE_STORAGE_KEY = 'lightsaberSliceBalance';
 const WRAPPER_CLASS = 'lightsaber-slice-wrapper';
 
 // 元素尺寸上下限：太小看不见，太大克隆+动画太重
@@ -20,9 +21,13 @@ const sliceTimestamps = new WeakMap<Element, number>();
 
 async function incrementSliceCount(): Promise<void> {
   try {
-    const data = await browser.storage.local.get(SLICE_COUNT_STORAGE_KEY);
+    const data = await browser.storage.local.get([SLICE_COUNT_STORAGE_KEY, BALANCE_STORAGE_KEY]);
     const current = (data[SLICE_COUNT_STORAGE_KEY] as number | undefined) ?? 0;
-    await browser.storage.local.set({ [SLICE_COUNT_STORAGE_KEY]: current + 1 });
+    const balance = (data[BALANCE_STORAGE_KEY] as number | undefined) ?? 0;
+    await browser.storage.local.set({
+      [SLICE_COUNT_STORAGE_KEY]: current + 1,
+      [BALANCE_STORAGE_KEY]: balance + 1,
+    });
   } catch {
     // 静默失败，不影响切割功能
   }

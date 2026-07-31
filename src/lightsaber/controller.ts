@@ -7,8 +7,11 @@ import {
   fadeOutTrail,
   removeTrail,
   getRecentPoint,
+  setTrailColor,
 } from './trail';
 import { startIdle, stopIdle, isIdleActive } from './idle';
+import { getEquipped } from '../shop/storage';
+import { getItemById } from '../shop/catalog';
 
 let active = false;
 let slashing = false;
@@ -131,6 +134,18 @@ function blockEvent(e: Event): void {
 
 export function activate(): boolean {
   if (active) return false;
+
+  // 如果处于预览模式，手动激活光剑时退出预览模式并恢复装备颜色
+  if (previewMode) {
+    previewMode = false;
+    // 从缓存同步恢复，无需等待异步 storage
+    const trailColorId = cachedEquipped['trail-color'];
+    if (trailColorId) {
+      const item = getItemById(trailColorId);
+      if (item?.color) setTrailColor(item.color);
+    }
+  }
+
   // 挂机模式与手动模式互斥：先停挂机
   if (isIdleActive()) stopIdle();
   active = true;
@@ -197,4 +212,96 @@ export function toggleIdle(): boolean {
 
 export function idleActive(): boolean {
   return isIdleActive();
+}
+
+// ── 装备缓存（同步读写，避免异步读取 storage 的延迟问题） ──
+
+let cachedEquipped: Record<string, string> = {};
+
+/** 同步更新装备缓存并立即应用到拖尾颜色 */
+export function updateCachedEquipped(config: Record<string, string>): void {
+  cachedEquipped = { ...config };
+  const trailColorId = config['trail-color'];
+  if (trailColorId) {
+    const item = getItemById(trailColorId);
+    if (item?.color) setTrailColor(item.color);
+  }
+}
+
+/** 从 storage 异步加载装备到缓存（首次注入时用） */
+export async function loadCachedEquipped(): Promise<void> {
+  try {
+    const equipped = await getEquipped();
+    updateCachedEquipped(equipped);
+  } catch {
+    // 静默
+  }
+}
+
+// ── 预览模式 ──────────────────────────────────────────────
+
+let previewMode = false;
+
+/**
+ * 预览划动：从页面左下到右上划一剑，不计入斩痕。
+ * 同时切开沿途 UI 元素，让预览更真实。
+ */
+export function previewSwipe(config: Record<string, string>): void {
+  // 应用预览配置的颜色
+  const trailColorId = config['trail-color'];
+  if (trailColorId) {
+    const item = getItemById(trailColorId);
+    if (item?.color) setTrailColor(item.color);
+  }
+
+  // 如果光剑已激活，先关掉
+  if (active) deactivate();
+  if (isIdleActive()) stopIdle();
+
+  previewMode = true;
+
+  // 创建轨迹
+  createTrail();
+
+  // 从左下到右上动画，同时切开元素（不计入斩痕）
+  const startX = 50;
+  const startY = window.innerHeight - 50;
+  const endX = window.innerWidth - 50;
+  const endY = 50;
+  const steps = 30;
+  let step = 0;
+  let lastPreviewSliceX = startX;
+  let lastPreviewSliceY = startY;
+
+  let animRafId: number | null = null;
+
+  function animate(): void {
+    if (step > steps) {
+      if (animRafId !== null) cancelAnimationFrame(animRafId);
+      fadeOutTrail();
+      return;
+    }
+    const t = step / steps;
+    const x = startX + (endX - startX) * t;
+    const y = startY + (endY - startY) * t;
+    addPoint(x, y);
+
+    // 沿途切开元素（不计入斩痕，因为 incrementSliceCount 只在 slicer 里触发）
+    const dx = x - lastPreviewSliceX;
+    const dy = y - lastPreviewSliceY;
+    if (dx * dx + dy * dy >= 18 * 18) {
+      sliceElementsAtPoint(x, y, lastPreviewSliceX, lastPreviewSliceY);
+      lastPreviewSliceX = x;
+      lastPreviewSliceY = y;
+    }
+
+    step++;
+    animRafId = requestAnimationFrame(animate);
+  }
+
+  animRafId = requestAnimationFrame(animate);
+}
+
+export function isPreviewMode(): boolean {
+  return previewMode;
 }

@@ -23,13 +23,21 @@ button {
   font: inherit;
 }
 
-.popup {
+/* ── 页面容器 ────────────────────────────────────────────── */
+
+.page {
   display: grid;
   gap: 12px;
   padding: 14px;
   border: 2px solid #000000;
   background: #ffffff;
 }
+
+.page[hidden] {
+  display: none;
+}
+
+/* ── 主页面 ──────────────────────────────────────────────── */
 
 .popup-header {
   display: grid;
@@ -98,9 +106,23 @@ h1 {
   letter-spacing: 0.08em;
 }
 
+.stats-values {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+}
+
 .stats-value {
   font-size: 22px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.stats-lifetime {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.55;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -203,10 +225,247 @@ h1 {
   border-color: #000000;
 }
 
+.shop-btn {
+  min-height: 36px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
 .status {
   min-height: 16px;
   color: #555555;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.3;
+}
+
+/* ── 商城页面 ────────────────────────────────────────────── */
+
+.shop-header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #000000;
+}
+
+.shop-back-btn {
+  min-width: 60px;
+  padding: 6px 10px;
+  border: 2px solid #000000;
+  border-radius: 0;
+  background: #ffffff;
+  color: #000000;
+  cursor: pointer;
+  font: 700 13px/1 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.shop-back-btn:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+.shop-balance {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  align-items: baseline;
+  justify-self: end;
+  padding: 6px 10px;
+  border: 2px solid #000000;
+  background: #000000;
+  color: #ffffff;
+}
+
+.shop-balance-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.shop-balance-value {
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ── 品类标签 ────────────────────────────────────────────── */
+
+.shop-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shop-tab {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 2px solid #000000;
+  border-radius: 0;
+  background: #ffffff;
+  color: #000000;
+  cursor: pointer;
+  font: 700 12px/1 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.shop-tab:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+.shop-tab.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* ── 道具列表 ────────────────────────────────────────────── */
+
+.shop-items {
+  display: grid;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shop-item {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid #000000;
+  background: #ffffff;
+}
+
+.shop-item.owned {
+  border-color: #555555;
+}
+
+.shop-item.equipped {
+  border-color: #000000;
+  background: #f5f5f5;
+}
+
+.item-top {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #000000;
+  flex-shrink: 0;
+}
+
+.item-info {
+  min-width: 0;
+}
+
+.item-name {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.item-desc {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #555555;
+  line-height: 1.3;
+}
+
+.item-bottom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.item-status {
+  min-width: 0;
+}
+
+.item-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  border: 1px solid #000000;
+}
+
+.owned-badge {
+  background: #ffffff;
+  color: #555555;
+  border-color: #555555;
+}
+
+.free-badge {
+  background: #ffffff;
+  color: #000000;
+}
+
+.price-badge {
+  background: #000000;
+  color: #ffffff;
+}
+
+.item-action {
+  min-width: 0;
+}
+
+.item-action-btn {
+  padding: 6px 12px;
+  border: 2px solid #000000;
+  border-radius: 0;
+  background: #ffffff;
+  color: #000000;
+  cursor: pointer;
+  font: 700 12px/1 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.item-action-btn:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+.buy-btn {
+  background: #000000;
+  color: #ffffff;
+}
+
+.buy-btn:hover {
+  background: #ffffff;
+  color: #000000;
+}
+
+.equipped-label {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #555555;
+}
+
+/* ── 商城底部 ────────────────────────────────────────────── */
+
+.shop-footer {
+  padding-top: 8px;
+  border-top: 2px solid #000000;
+}
+
+#preview-btn {
+  width: 100%;
 }
