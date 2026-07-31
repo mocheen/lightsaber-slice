@@ -9,7 +9,7 @@ export default defineConfig({
     description: '在任意页面挥剑解压 — 划过即切',
     author: 'lightsaber-slice',
     homepage_url: 'https://github.com/mocheen/lightsaber-slice',
-    permissions: ['activeTab', 'storage'],
+    permissions: ['activeTab', 'storage', 'scripting'],
     icons: {
       16: '/icon-16.png',
       48: '/icon-48.png',

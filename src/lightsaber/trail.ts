@@ -6,10 +6,30 @@ const OVERLAY_ID = 'lightsaber-trail-overlay';
 
 // 滑动窗口大小：只保留最近 N 个点，约 0.4 秒的轨迹
 const MAX_POINTS = 28;
-// 拖尾颜色
-const TRAIL_COLOR_R = 34;
-const TRAIL_COLOR_G = 211;
-const TRAIL_COLOR_B = 238;
+// 当前拖尾颜色（可变，支持商城换色）
+let trailColorR = 34;
+let trailColorG = 211;
+let trailColorB = 238;
+
+/** 设置拖尾颜色（十六进制色值，如 "#FF4444"） */
+export function setTrailColor(hex: string): void {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  if (!isNaN(r) && !isNaN(g) && !isNaN(b)) {
+    trailColorR = r;
+    trailColorG = g;
+    trailColorB = b;
+  }
+}
+
+/** 获取当前拖尾颜色（十六进制） */
+export function getTrailColor(): string {
+  const r = trailColorR.toString(16).padStart(2, '0');
+  const g = trailColorG.toString(16).padStart(2, '0');
+  const b = trailColorB.toString(16).padStart(2, '0');
+  return `#${r}${g}${b}`;
+}
 
 let overlay: HTMLDivElement | null = null;
 let canvas: HTMLCanvasElement | null = null;
@@ -56,12 +76,12 @@ function draw(): void {
     ctx.moveTo(prev.x, prev.y);
     ctx.lineTo(curr.x, curr.y);
     ctx.lineWidth = 1.5 + t * 6.5; // 1.5 → 8
-    ctx.strokeStyle = `rgba(${TRAIL_COLOR_R}, ${TRAIL_COLOR_G}, ${TRAIL_COLOR_B}, ${t * 0.95})`;
+    ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95})`;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
     // 头部发光强，尾部弱
-    ctx.shadowColor = `rgb(${TRAIL_COLOR_R}, ${TRAIL_COLOR_G}, ${TRAIL_COLOR_B})`;
+    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
     ctx.shadowBlur = 4 + t * 8;
 
     ctx.stroke();
