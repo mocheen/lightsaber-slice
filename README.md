@@ -14,7 +14,7 @@
 
 Lightsaber Slice 是一款轻量级浏览器扩展，激活后可在任意网页上挥动光剑，切碎页面元素。每划过一处，元素就像被光剑斩断一样飞散消失，爽感十足。
 
-![demo](https://via.placeholder.com/800x450?text=Demo+Screenshot+Coming+Soon)
+![demo](demo.gif)
 
 ## ✨ 特色
 
