@@ -1,10 +1,11 @@
 // 商城道具目录：所有品类、道具定义集中在此
 // 后续加新品类只需在此文件添加，其余代码自动适配
 
-export type ItemCategory = 'trail-color';
+export type ItemCategory = 'trail-color' | 'trail-skin';
 
 export const ITEM_CATEGORIES: { key: ItemCategory; label: string }[] = [
   { key: 'trail-color', label: '轨迹改色' },
+  { key: 'trail-skin', label: '轨迹皮肤' },
 ];
 
 export interface ShopItem {
@@ -58,6 +59,50 @@ export const SHOP_ITEMS: ShopItem[] = [
     description: '耀目金色轨迹',
     price: 300,
     color: '#FBBF24',
+  },
+
+  // ── 轨迹皮肤 ──────────────────────────────────────────
+  {
+    id: 'trail-skin-solid',
+    category: 'trail-skin',
+    name: '实线',
+    description: '经典实线拖尾',
+    price: 0,
+  },
+  {
+    id: 'trail-skin-dashed',
+    category: 'trail-skin',
+    name: '虚线',
+    description: '断续虚线轨迹',
+    price: 100,
+  },
+  {
+    id: 'trail-skin-glow',
+    category: 'trail-skin',
+    name: '发光',
+    description: '强烈光晕效果',
+    price: 200,
+  },
+  {
+    id: 'trail-skin-gradient',
+    category: 'trail-skin',
+    name: '渐变',
+    description: '颜色渐变的轨迹',
+    price: 200,
+  },
+  {
+    id: 'trail-skin-ghost',
+    category: 'trail-skin',
+    name: '重影',
+    description: '多重残影拖尾',
+    price: 300,
+  },
+  {
+    id: 'trail-skin-invisible',
+    category: 'trail-skin',
+    name: '透明',
+    description: '隐藏轨迹，无痕切割',
+    price: 100,
   },
 ];
 

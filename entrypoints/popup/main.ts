@@ -22,7 +22,7 @@ import './style.css';
 
 // ── 类型 ──────────────────────────────────────────────────
 
-type ItemCategory = 'trail-color';
+type ItemCategory = 'trail-color' | 'trail-skin';
 
 // ── DOM refs ──────────────────────────────────────────────
 

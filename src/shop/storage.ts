@@ -62,6 +62,7 @@ export async function setEquipped(eq: Record<string, string>): Promise<void> {
 // ── 首次迁移：老用户切换到新货币体系，并初始化默认道具 ─────
 
 const DEFAULT_TRAIL_COLOR = 'trail-color-default';
+const DEFAULT_TRAIL_SKIN = 'trail-skin-solid';
 
 /**
  * 老用户首次升级时：
@@ -85,8 +86,15 @@ export async function migrateBalance(): Promise<void> {
 
   // 初始化 owned：加入默认道具
   const owned = (data[OWNED_KEY] as string[] | undefined) ?? [];
-  if (!owned.includes(DEFAULT_TRAIL_COLOR)) {
-    owned.push(DEFAULT_TRAIL_COLOR);
+  const defaults = [DEFAULT_TRAIL_COLOR, DEFAULT_TRAIL_SKIN];
+  let ownedChanged = false;
+  for (const id of defaults) {
+    if (!owned.includes(id)) {
+      owned.push(id);
+      ownedChanged = true;
+    }
+  }
+  if (ownedChanged) {
     await browser.storage.local.set({ [OWNED_KEY]: owned });
   }
 
@@ -94,7 +102,7 @@ export async function migrateBalance(): Promise<void> {
   const equipped = (data[EQUIPPED_KEY] as Record<string, string> | undefined) ?? {};
   if (Object.keys(equipped).length === 0) {
     await browser.storage.local.set({
-      [EQUIPPED_KEY]: { 'trail-color': DEFAULT_TRAIL_COLOR },
+      [EQUIPPED_KEY]: { 'trail-color': DEFAULT_TRAIL_COLOR, 'trail-skin': DEFAULT_TRAIL_SKIN },
     });
   }
 }
