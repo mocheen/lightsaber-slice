@@ -2,11 +2,11 @@
 
 # Lightsaber Slice
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![WXT](https://img.shields.io/badge/WXT-000000?style=for-the-badge&logo=wxt&logoColor=white)](https://wxt.dev)
-[![Chrome Extension MV3](https://img.shields.io/badge/Chrome%20Extension-MV3-4285F4?style=for-the-badge&logo=google-chrome&logoColor=white)](https://developer.chrome.com/docs/extensions/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)](https://www.typescriptlang.org/)
+[![WXT](https://img.shields.io/badge/WXT-000000?style=for-the-badge\&logo=wxt\&logoColor=white)](https://wxt.dev)
+[![Chrome Extension MV3](https://img.shields.io/badge/Chrome%20Extension-MV3-4285F4?style=for-the-badge\&logo=google-chrome\&logoColor=white)](https://developer.chrome.com/docs/extensions/)
 [![License](https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge)](LICENSE)
-[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/hfngbmpjpafdejohpdiilkcaaobadmci?style=for-the-badge&label=Store)](https://chromewebstore.google.com/detail/lightsaber-slice/hfngbmpjpafdejohpdiilkcaaobadmci)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/hfngbmpjpafdejohpdiilkcaaobadmci?style=for-the-badge\&label=Store)](https://chromewebstore.google.com/detail/lightsaber-slice/hfngbmpjpafdejohpdiilkcaaobadmci)
 
 **在任意页面挥剑解压 — 划过即切**
 
@@ -30,6 +30,7 @@ Lightsaber Slice 是一款轻量级浏览器扩展，激活后可在任意网页
 **Chrome** — 在 Chrome 应用商店搜索 "Lightsaber Slice" 即可安装，或在[插件商店页面](https://chromewebstore.google.com/detail/lightsaber-slice/hfngbmpjpafdejohpdiilkcaaobadmci)直接获取。
 
 **Edge** — 访问 Chrome 应用商店链接安装（Edge 支持无缝安装 Chrome 扩展）：
+
 ```
 https://chromewebstore.google.com/detail/lightsaber-slice/hfngbmpjpafdejohpdiilkcaaobadmci
 ```
@@ -49,25 +50,29 @@ npm install
 
 安装完成后，有两种运行方式：
 
-**开发模式（热更新，推荐）**
+**开发模式**
+
 ```bash
 npm run dev
 ```
-然后在 `chrome://extensions` 开启「开发者模式」，点击「加载已解压的扩展」，选择 `.output/chrome-mv3-dev` 目录。代码修改后扩展会自动重载。
 
-**生产构建**
+直接在弹出的浏览器试用
+
+**构建**
+
 ```bash
 npm run build
 ```
+
 然后在 `chrome://extensions` 开启「开发者模式」，点击「加载已解压的扩展」，选择 `.output/chrome-mv3` 目录。
 
 ## 🎮 使用方法
 
-| 操作 | 快捷键 |
-|------|--------|
+| 操作        | 快捷键                    |
+| --------- | ---------------------- |
 | 激活 / 关闭光剑 | `Ctrl` + `Shift` + `L` |
-| 挥剑 | 鼠标按住拖动 |
-| 退出光剑模式 | `Esc` |
+| 挥剑        | 鼠标按住拖动                 |
+| 退出光剑模式    | `Esc`                  |
 
 1. 点击工具栏图标，按下 **激活** 按钮（或按 `Ctrl+Shift+L`）
 2. 在页面上按住鼠标拖动，光剑随之挥舞
@@ -83,7 +88,7 @@ npm run build
 
 [MIT](LICENSE)
 
----
+***
 
 <div align="center">
 
