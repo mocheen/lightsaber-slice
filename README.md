@@ -45,15 +45,21 @@ cd lightsaber-slice
 
 # 2. 安装依赖
 npm install
-
-# 3. 构建（或使用 npm run dev 开启热更新开发模式）
-npm run build
-
-# 4. 打开 chrome://extensions，开启「开发者模式」
-
-# 5. 点击「加载已解压的扩展」，选择 .output/chrome-mv3 目录
-#    （dev 模式选择 .output/chrome-mv3-dev）
 ```
+
+安装完成后，有两种运行方式：
+
+**开发模式（热更新，推荐）**
+```bash
+npm run dev
+```
+然后在 `chrome://extensions` 开启「开发者模式」，点击「加载已解压的扩展」，选择 `.output/chrome-mv3-dev` 目录。代码修改后扩展会自动重载。
+
+**生产构建**
+```bash
+npm run build
+```
+然后在 `chrome://extensions` 开启「开发者模式」，点击「加载已解压的扩展」，选择 `.output/chrome-mv3` 目录。
 
 ## 🎮 使用方法
 
