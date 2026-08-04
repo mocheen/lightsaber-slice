@@ -31,6 +31,22 @@ export function getTrailColor(): string {
   return `#${r}${g}${b}`;
 }
 
+// ── 轨迹皮肤 ──────────────────────────────────────────────
+
+export type TrailSkin = 'solid' | 'dashed' | 'glow' | 'gradient' | 'ghost' | 'invisible';
+
+let trailSkin: TrailSkin = 'solid';
+
+/** 设置轨迹皮肤 */
+export function setTrailSkin(skin: TrailSkin): void {
+  trailSkin = skin;
+}
+
+/** 获取当前轨迹皮肤 */
+export function getTrailSkin(): TrailSkin {
+  return trailSkin;
+}
+
 let overlay: HTMLDivElement | null = null;
 let canvas: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;
@@ -51,7 +67,151 @@ function resizeCanvas(): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-/** 每帧重绘：清空 + 按段画，透明度和宽度从尾到头递增 */
+// ── 各皮肤渲染函数 ────────────────────────────────────────
+
+function drawSolid(ctx: CanvasRenderingContext2D): void {
+  if (points.length < 2) return;
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const t = i / (points.length - 1);
+
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(curr.x, curr.y);
+    ctx.lineWidth = 1.5 + t * 6.5;
+    ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95})`;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
+    ctx.shadowBlur = 4 + t * 8;
+    ctx.stroke();
+  }
+}
+
+function drawDashed(ctx: CanvasRenderingContext2D): void {
+  if (points.length < 2) return;
+  // 根据当前段长度动态调整虚线间距，保证视觉一致性
+  ctx.setLineDash([6, 8]);
+  ctx.lineDashOffset = 0;
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const t = i / (points.length - 1);
+
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(curr.x, curr.y);
+    ctx.lineWidth = 1.5 + t * 6.5;
+    ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95})`;
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
+    ctx.shadowBlur = 3 + t * 6;
+    ctx.stroke();
+  }
+  ctx.setLineDash([]); // 重置
+}
+
+function drawGlow(ctx: CanvasRenderingContext2D): void {
+  if (points.length < 2) return;
+  // 先画外发光层（大模糊 + 半透明）
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const t = i / (points.length - 1);
+
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(curr.x, curr.y);
+    ctx.lineWidth = 2 + t * 10;
+    ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.25})`;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
+    ctx.shadowBlur = 30 + t * 40;
+    ctx.stroke();
+  }
+  // 再画核心层（亮 + 窄）
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const t = i / (points.length - 1);
+
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(curr.x, curr.y);
+    ctx.lineWidth = 1 + t * 4;
+    ctx.strokeStyle = `rgba(255, 255, 255, ${t * 0.9})`;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
+    ctx.shadowBlur = 8 + t * 12;
+    ctx.stroke();
+  }
+}
+
+function drawGradient(ctx: CanvasRenderingContext2D): void {
+  if (points.length < 2) return;
+  // 从拖尾颜色渐变到白色
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const t = i / (points.length - 1);
+
+    // 从尾部(原始色)渐变到头部(白色)
+    const mix = t;
+    const r = Math.round(trailColorR + (255 - trailColorR) * mix);
+    const g = Math.round(trailColorG + (255 - trailColorG) * mix);
+    const b = Math.round(trailColorB + (255 - trailColorB) * mix);
+
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(curr.x, curr.y);
+    ctx.lineWidth = 1.5 + t * 6.5;
+    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${t * 0.95})`;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = `rgb(${r}, ${g}, ${b})`;
+    ctx.shadowBlur = 4 + t * 8;
+    ctx.stroke();
+  }
+}
+
+function drawGhost(ctx: CanvasRenderingContext2D): void {
+  if (points.length < 2) return;
+  // 画 3 层残影，偏移量和透明度递减
+  const ghostLayers = [
+    { offset: -8, alpha: 0.15, width: 0.5 },
+    { offset: -4, alpha: 0.3, width: 0.7 },
+    { offset: 0, alpha: 1.0, width: 1.0 },
+  ];
+
+  for (const layer of ghostLayers) {
+    for (let i = 1; i < points.length; i++) {
+      const prev = points[i - 1];
+      const curr = points[i];
+      const t = i / (points.length - 1);
+
+      ctx.beginPath();
+      ctx.moveTo(prev.x + layer.offset, prev.y + layer.offset);
+      ctx.lineTo(curr.x + layer.offset, curr.y + layer.offset);
+      ctx.lineWidth = (1.5 + t * 6.5) * layer.width;
+      ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95 * layer.alpha})`;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
+      ctx.shadowBlur = (4 + t * 8) * layer.width;
+      ctx.stroke();
+    }
+  }
+}
+
+function drawInvisible(_ctx: CanvasRenderingContext2D): void {
+  // 不画任何东西
+}
+
+/** 每帧重绘：清空 + 按皮肤选择对应的渲染函数 */
 function draw(): void {
   if (!ctx || !canvas) {
     rafId = requestAnimationFrame(draw);
@@ -65,26 +225,26 @@ function draw(): void {
     return;
   }
 
-  // 分段画，每段独立透明度和宽度
-  for (let i = 1; i < points.length; i++) {
-    const prev = points[i - 1];
-    const curr = points[i];
-    // t: 0 (最老) → 1 (最新)
-    const t = i / (points.length - 1);
-
-    ctx.beginPath();
-    ctx.moveTo(prev.x, prev.y);
-    ctx.lineTo(curr.x, curr.y);
-    ctx.lineWidth = 1.5 + t * 6.5; // 1.5 → 8
-    ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95})`;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    // 头部发光强，尾部弱
-    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
-    ctx.shadowBlur = 4 + t * 8;
-
-    ctx.stroke();
+  switch (trailSkin) {
+    case 'dashed':
+      drawDashed(ctx);
+      break;
+    case 'glow':
+      drawGlow(ctx);
+      break;
+    case 'gradient':
+      drawGradient(ctx);
+      break;
+    case 'ghost':
+      drawGhost(ctx);
+      break;
+    case 'invisible':
+      drawInvisible(ctx);
+      break;
+    case 'solid':
+    default:
+      drawSolid(ctx);
+      break;
   }
 
   rafId = requestAnimationFrame(draw);

@@ -8,6 +8,8 @@ import {
   removeTrail,
   getRecentPoint,
   setTrailColor,
+  setTrailSkin,
+  TrailSkin,
 } from './trail';
 import { startIdle, stopIdle, isIdleActive } from './idle';
 import { getEquipped } from '../shop/storage';
@@ -135,7 +137,7 @@ function blockEvent(e: Event): void {
 export function activate(): boolean {
   if (active) return false;
 
-  // 如果处于预览模式，手动激活光剑时退出预览模式并恢复装备颜色
+  // 如果处于预览模式，手动激活光剑时退出预览模式并恢复装备配置
   if (previewMode) {
     previewMode = false;
     // 从缓存同步恢复，无需等待异步 storage
@@ -143,6 +145,11 @@ export function activate(): boolean {
     if (trailColorId) {
       const item = getItemById(trailColorId);
       if (item?.color) setTrailColor(item.color);
+    }
+    const trailSkinId = cachedEquipped['trail-skin'];
+    if (trailSkinId) {
+      const skin = trailSkinId.replace('trail-skin-', '') as TrailSkin;
+      setTrailSkin(skin);
     }
   }
 
@@ -218,13 +225,18 @@ export function idleActive(): boolean {
 
 let cachedEquipped: Record<string, string> = {};
 
-/** 同步更新装备缓存并立即应用到拖尾颜色 */
+/** 同步更新装备缓存并立即应用到拖尾颜色和皮肤 */
 export function updateCachedEquipped(config: Record<string, string>): void {
   cachedEquipped = { ...config };
   const trailColorId = config['trail-color'];
   if (trailColorId) {
     const item = getItemById(trailColorId);
     if (item?.color) setTrailColor(item.color);
+  }
+  const trailSkinId = config['trail-skin'];
+  if (trailSkinId) {
+    const skin = trailSkinId.replace('trail-skin-', '') as TrailSkin;
+    setTrailSkin(skin);
   }
 }
 
@@ -247,11 +259,16 @@ let previewMode = false;
  * 同时切开沿途 UI 元素，让预览更真实。
  */
 export function previewSwipe(config: Record<string, string>): void {
-  // 应用预览配置的颜色
+  // 应用预览配置的颜色和皮肤
   const trailColorId = config['trail-color'];
   if (trailColorId) {
     const item = getItemById(trailColorId);
     if (item?.color) setTrailColor(item.color);
+  }
+  const trailSkinId = config['trail-skin'];
+  if (trailSkinId) {
+    const skin = trailSkinId.replace('trail-skin-', '') as TrailSkin;
+    setTrailSkin(skin);
   }
 
   // 如果光剑已激活，先关掉
@@ -286,11 +303,11 @@ export function previewSwipe(config: Record<string, string>): void {
     const y = startY + (endY - startY) * t;
     addPoint(x, y);
 
-    // 沿途切开元素（不计入斩痕，因为 incrementSliceCount 只在 slicer 里触发）
+    // 沿途切开元素（不计入斩痕，传递 countable: false）
     const dx = x - lastPreviewSliceX;
     const dy = y - lastPreviewSliceY;
     if (dx * dx + dy * dy >= 18 * 18) {
-      sliceElementsAtPoint(x, y, lastPreviewSliceX, lastPreviewSliceY);
+      sliceElementsAtPoint(x, y, lastPreviewSliceX, lastPreviewSliceY, false);
       lastPreviewSliceX = x;
       lastPreviewSliceY = y;
     }

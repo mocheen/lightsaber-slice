@@ -39,6 +39,10 @@ export interface SliceOptions {
   /** 多久后恢复原元素可见（ms） */
   restoreDelay?: number;
   /**
+   * 是否计入斩痕计数（预览模式设为 false，默认 true）
+   */
+  countable?: boolean;
+  /**
    * 入射方向向量（从 P2 指向 P1，即"刚划过的方向"）。
    * 若未提供则退化为水平左→右切。
    */
@@ -177,8 +181,10 @@ export function sliceElement(el: Element, opts: SliceOptions = {}): void {
 
   sliceTimestamps.set(htmlEl, now);
 
-  // 累加斩痕计数
-  incrementSliceCount();
+  // 累加斩痕计数（预览模式不计入）
+  if (opts.countable !== false) {
+    incrementSliceCount();
+  }
 
   const { duration = 600, restoreDelay = 1500 } = opts;
   const dx = opts.direction?.dx ?? 1;
@@ -292,6 +298,7 @@ export function sliceElementsAtPoint(
   y: number,
   prevX?: number,
   prevY?: number,
+  countable?: boolean,
 ): void {
   const elements = document.elementsFromPoint(x, y);
 
@@ -323,7 +330,7 @@ export function sliceElementsAtPoint(
       }
     }
 
-    sliceElement(el, { direction: { dx, dy } });
+    sliceElement(el, { direction: { dx, dy }, countable });
     // 每个采样点只切一个，避免一次划过切太多
     return;
   }
