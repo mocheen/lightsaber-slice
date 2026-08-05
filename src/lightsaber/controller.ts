@@ -10,10 +10,18 @@ import {
   setTrailColor,
   setTrailSkin,
   TrailSkin,
+  getTrailColor,
 } from './trail';
 import { startIdle, stopIdle, isIdleActive } from './idle';
 import { getEquipped } from '../shop/storage';
 import { getItemById } from '../shop/catalog';
+import {
+  triggerEffect,
+  resetEffectSpawn,
+  removeEffectOverlay,
+  setSlashEffect,
+  SlashEffect,
+} from './slash-effect';
 
 let active = false;
 let slashing = false;
@@ -70,6 +78,7 @@ function handlePointerDown(e: PointerEvent): void {
   lastSliceX = e.clientX;
   lastSliceY = e.clientY;
   createTrail();
+  resetEffectSpawn(e.clientX, e.clientY);
   addPoint(e.clientX, e.clientY);
   // 起步阶段无历史方向，sliceElementsAtPoint 会用默认水平方向
   sliceElementsAtPoint(e.clientX, e.clientY);
@@ -94,6 +103,9 @@ function handlePointerMove(e: PointerEvent): void {
 
     // 剑迹始终更新，保证视觉跟手
     addPoint(x, y);
+
+    // 斩击特效（距离节流在内部处理，每次移动都尝试触发）
+    triggerEffect(x, y, getTrailColor());
 
     // 切割采样：距离上次切割至少 MIN_SLICE_DISTANCE_PX，避免高频重复切
     const dx = x - lastSliceX;
@@ -151,6 +163,11 @@ export function activate(): boolean {
       const skin = trailSkinId.replace('trail-skin-', '') as TrailSkin;
       setTrailSkin(skin);
     }
+    const slashEffectId = cachedEquipped['slash-effect'];
+    if (slashEffectId) {
+      const effect = slashEffectId.replace('slash-effect-', '') as SlashEffect;
+      setSlashEffect(effect);
+    }
   }
 
   // 挂机模式与手动模式互斥：先停挂机
@@ -179,6 +196,7 @@ export function deactivate(): boolean {
   document.body?.classList.remove(BODY_ACTIVE_CLASS);
   removeCursorStyle();
   removeTrail();
+  removeEffectOverlay();
   clearAllSlices();
 
   window.removeEventListener('pointerdown', handlePointerDown, true);
@@ -238,6 +256,11 @@ export function updateCachedEquipped(config: Record<string, string>): void {
     const skin = trailSkinId.replace('trail-skin-', '') as TrailSkin;
     setTrailSkin(skin);
   }
+  const slashEffectId = config['slash-effect'];
+  if (slashEffectId) {
+    const effect = slashEffectId.replace('slash-effect-', '') as SlashEffect;
+    setSlashEffect(effect);
+  }
 }
 
 /** 从 storage 异步加载装备到缓存（首次注入时用） */
@@ -259,7 +282,7 @@ let previewMode = false;
  * 同时切开沿途 UI 元素，让预览更真实。
  */
 export function previewSwipe(config: Record<string, string>): void {
-  // 应用预览配置的颜色和皮肤
+  // 应用预览配置的颜色、皮肤和特效
   const trailColorId = config['trail-color'];
   if (trailColorId) {
     const item = getItemById(trailColorId);
@@ -269,6 +292,11 @@ export function previewSwipe(config: Record<string, string>): void {
   if (trailSkinId) {
     const skin = trailSkinId.replace('trail-skin-', '') as TrailSkin;
     setTrailSkin(skin);
+  }
+  const slashEffectId = config['slash-effect'];
+  if (slashEffectId) {
+    const effect = slashEffectId.replace('slash-effect-', '') as SlashEffect;
+    setSlashEffect(effect);
   }
 
   // 如果光剑已激活，先关掉
@@ -302,6 +330,9 @@ export function previewSwipe(config: Record<string, string>): void {
     const x = startX + (endX - startX) * t;
     const y = startY + (endY - startY) * t;
     addPoint(x, y);
+
+    // 预览划动也触发特效
+    triggerEffect(x, y, getTrailColor());
 
     // 沿途切开元素（不计入斩痕，传递 countable: false）
     const dx = x - lastPreviewSliceX;

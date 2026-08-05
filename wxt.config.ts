@@ -5,7 +5,7 @@ export default defineConfig({
   manifest: {
     name: 'Lightsaber Slice',
     short_name: 'Slice',
-    version: '0.1.0',
+    version: '0.2.0',
     description: '在任意页面挥剑解压 — 划过即切',
     author: 'lightsaber-slice',
     homepage_url: 'https://github.com/mocheen/lightsaber-slice',
