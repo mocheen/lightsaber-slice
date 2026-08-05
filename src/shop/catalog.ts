@@ -1,11 +1,12 @@
 // 商城道具目录：所有品类、道具定义集中在此
 // 后续加新品类只需在此文件添加，其余代码自动适配
 
-export type ItemCategory = 'trail-color' | 'trail-skin';
+export type ItemCategory = 'trail-color' | 'trail-skin' | 'slash-effect';
 
 export const ITEM_CATEGORIES: { key: ItemCategory; label: string }[] = [
   { key: 'trail-color', label: '轨迹改色' },
   { key: 'trail-skin', label: '轨迹皮肤' },
+  { key: 'slash-effect', label: '斩击特效' },
 ];
 
 export interface ShopItem {
@@ -103,6 +104,43 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: '透明',
     description: '隐藏轨迹，无痕切割',
     price: 100,
+  },
+
+  // ── 斩击特效 ──────────────────────────────────────────
+  {
+    id: 'slash-effect-none',
+    category: 'slash-effect',
+    name: '无特效',
+    description: '无额外视觉特效',
+    price: 0,
+  },
+  {
+    id: 'slash-effect-particles',
+    category: 'slash-effect',
+    name: '粒子',
+    description: '彩色粒子飞溅，跟随拖尾颜色',
+    price: 100,
+  },
+  {
+    id: 'slash-effect-stars',
+    category: 'slash-effect',
+    name: '星星',
+    description: '金色星形飞散',
+    price: 200,
+  },
+  {
+    id: 'slash-effect-hearts',
+    category: 'slash-effect',
+    name: '爱心',
+    description: '粉色爱心飘浮',
+    price: 200,
+  },
+  {
+    id: 'slash-effect-lightning',
+    category: 'slash-effect',
+    name: '闪电',
+    description: '金色闪电迸发',
+    price: 300,
   },
 ];
 
