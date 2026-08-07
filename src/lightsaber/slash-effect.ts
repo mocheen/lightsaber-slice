@@ -165,9 +165,9 @@ function spawnLightning(x: number, y: number, dirX: number, dirY: number): void 
   const pts: { x: number; y: number }[] = [{ x: 0, y: 0 }];
   let cx = 0, cy = 0;
   for (let i = 0; i < segments; i++) {
-    // 沿切线方向前进
-    cx += nx * segmentLen;
-    cy += ny * segmentLen;
+    // 沿切线方向向后（特效不应比斩击更快）
+    cx -= nx * segmentLen;
+    cy -= ny * segmentLen;
     // 垂直方向大幅随机偏移，形成夸张锯齿
     cx += perpX * (Math.random() - 0.5) * 25;
     cy += perpY * (Math.random() - 0.5) * 25;
