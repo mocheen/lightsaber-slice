@@ -5,7 +5,7 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "dev": "wxt",
+    "dev": "node node_modules/wxt/bin/wxt.mjs",
     "dev:firefox": "wxt -b firefox",
     "build": "npm run icons && wxt build",
     "build:firefox": "npm run icons && wxt build -b firefox",
