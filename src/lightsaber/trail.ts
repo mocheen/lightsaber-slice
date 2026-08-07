@@ -67,149 +67,151 @@ function resizeCanvas(): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-// ── 各皮肤渲染函数 ────────────────────────────────────────
+// ── 渲染策略模式 ──────────────────────────────────────────
 
-function drawSolid(ctx: CanvasRenderingContext2D): void {
-  if (points.length < 2) return;
-  for (let i = 1; i < points.length; i++) {
-    const prev = points[i - 1];
-    const curr = points[i];
-    const t = i / (points.length - 1);
-
-    ctx.beginPath();
-    ctx.moveTo(prev.x, prev.y);
-    ctx.lineTo(curr.x, curr.y);
-    ctx.lineWidth = 1.5 + t * 6.5;
-    ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95})`;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
-    ctx.shadowBlur = 4 + t * 8;
-    ctx.stroke();
-  }
+interface RenderLayer {
+  /** 线宽（t: 0~1 进度，0=尾部 1=头部） */
+  getLineWidth(t: number): number;
+  /** 描边颜色 */
+  getStrokeStyle(t: number): string;
+  /** 阴影颜色 */
+  getShadowColor(t: number): string;
+  /** 阴影模糊度 */
+  getShadowBlur(t: number): number;
+  /** 位置偏移（默认无偏移） */
+  getOffset?(): { x: number; y: number };
+  /** 线段端点样式，默认 'round' */
+  lineCap?: CanvasLineCap;
 }
 
-function drawDashed(ctx: CanvasRenderingContext2D): void {
-  if (points.length < 2) return;
-  // 根据当前段长度动态调整虚线间距，保证视觉一致性
-  ctx.setLineDash([6, 8]);
-  ctx.lineDashOffset = 0;
-  for (let i = 1; i < points.length; i++) {
-    const prev = points[i - 1];
-    const curr = points[i];
-    const t = i / (points.length - 1);
-
-    ctx.beginPath();
-    ctx.moveTo(prev.x, prev.y);
-    ctx.lineTo(curr.x, curr.y);
-    ctx.lineWidth = 1.5 + t * 6.5;
-    ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95})`;
-    ctx.lineCap = 'butt';
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
-    ctx.shadowBlur = 3 + t * 6;
-    ctx.stroke();
-  }
-  ctx.setLineDash([]); // 重置
+interface RenderStrategy {
+  /** 渲染前设置 */
+  setup?(ctx: CanvasRenderingContext2D): void;
+  /** 获取所有渲染层 */
+  getLayers(): RenderLayer[];
+  /** 渲染后清理 */
+  teardown?(ctx: CanvasRenderingContext2D): void;
 }
 
-function drawGlow(ctx: CanvasRenderingContext2D): void {
+/** 公共渲染框架：统一遍历点集，各层参数由策略注入 */
+function renderTrail(ctx: CanvasRenderingContext2D, strategy: RenderStrategy): void {
   if (points.length < 2) return;
-  // 先画外发光层（大模糊 + 半透明）
-  for (let i = 1; i < points.length; i++) {
-    const prev = points[i - 1];
-    const curr = points[i];
-    const t = i / (points.length - 1);
 
-    ctx.beginPath();
-    ctx.moveTo(prev.x, prev.y);
-    ctx.lineTo(curr.x, curr.y);
-    ctx.lineWidth = 2 + t * 10;
-    ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.25})`;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
-    ctx.shadowBlur = 30 + t * 40;
-    ctx.stroke();
-  }
-  // 再画核心层（亮 + 窄）
-  for (let i = 1; i < points.length; i++) {
-    const prev = points[i - 1];
-    const curr = points[i];
-    const t = i / (points.length - 1);
+  strategy.setup?.(ctx);
 
-    ctx.beginPath();
-    ctx.moveTo(prev.x, prev.y);
-    ctx.lineTo(curr.x, curr.y);
-    ctx.lineWidth = 1 + t * 4;
-    ctx.strokeStyle = `rgba(255, 255, 255, ${t * 0.9})`;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
-    ctx.shadowBlur = 8 + t * 12;
-    ctx.stroke();
-  }
-}
+  for (const layer of strategy.getLayers()) {
+    const offset = layer.getOffset?.() ?? { x: 0, y: 0 };
+    const lineCap = layer.lineCap ?? 'round';
 
-function drawGradient(ctx: CanvasRenderingContext2D): void {
-  if (points.length < 2) return;
-  // 从拖尾颜色渐变到白色
-  for (let i = 1; i < points.length; i++) {
-    const prev = points[i - 1];
-    const curr = points[i];
-    const t = i / (points.length - 1);
-
-    // 从尾部(原始色)渐变到头部(白色)
-    const mix = t;
-    const r = Math.round(trailColorR + (255 - trailColorR) * mix);
-    const g = Math.round(trailColorG + (255 - trailColorG) * mix);
-    const b = Math.round(trailColorB + (255 - trailColorB) * mix);
-
-    ctx.beginPath();
-    ctx.moveTo(prev.x, prev.y);
-    ctx.lineTo(curr.x, curr.y);
-    ctx.lineWidth = 1.5 + t * 6.5;
-    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${t * 0.95})`;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = `rgb(${r}, ${g}, ${b})`;
-    ctx.shadowBlur = 4 + t * 8;
-    ctx.stroke();
-  }
-}
-
-function drawGhost(ctx: CanvasRenderingContext2D): void {
-  if (points.length < 2) return;
-  // 画 3 层残影，偏移量和透明度递减
-  const ghostLayers = [
-    { offset: -8, alpha: 0.15, width: 0.5 },
-    { offset: -4, alpha: 0.3, width: 0.7 },
-    { offset: 0, alpha: 1.0, width: 1.0 },
-  ];
-
-  for (const layer of ghostLayers) {
     for (let i = 1; i < points.length; i++) {
       const prev = points[i - 1];
       const curr = points[i];
       const t = i / (points.length - 1);
 
       ctx.beginPath();
-      ctx.moveTo(prev.x + layer.offset, prev.y + layer.offset);
-      ctx.lineTo(curr.x + layer.offset, curr.y + layer.offset);
-      ctx.lineWidth = (1.5 + t * 6.5) * layer.width;
-      ctx.strokeStyle = `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95 * layer.alpha})`;
-      ctx.lineCap = 'round';
+      ctx.moveTo(prev.x + offset.x, prev.y + offset.y);
+      ctx.lineTo(curr.x + offset.x, curr.y + offset.y);
+      ctx.lineWidth = layer.getLineWidth(t);
+      ctx.strokeStyle = layer.getStrokeStyle(t);
+      ctx.lineCap = lineCap;
       ctx.lineJoin = 'round';
-      ctx.shadowColor = `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`;
-      ctx.shadowBlur = (4 + t * 8) * layer.width;
+      ctx.shadowColor = layer.getShadowColor(t);
+      ctx.shadowBlur = layer.getShadowBlur(t);
       ctx.stroke();
     }
   }
+
+  strategy.teardown?.(ctx);
 }
 
-function drawInvisible(_ctx: CanvasRenderingContext2D): void {
-  // 不画任何东西
-}
+// ── 各皮肤策略 ────────────────────────────────────────────
+
+const solidStrategy: RenderStrategy = {
+  getLayers: () => [{
+    getLineWidth: (t) => 1.5 + t * 6.5,
+    getStrokeStyle: (t) => `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95})`,
+    getShadowColor: () => `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`,
+    getShadowBlur: (t) => 4 + t * 8,
+  }],
+};
+
+const dashedStrategy: RenderStrategy = {
+  setup: (ctx) => {
+    ctx.setLineDash([6, 8]);
+    ctx.lineDashOffset = 0;
+  },
+  getLayers: () => [{
+    getLineWidth: (t) => 1.5 + t * 6.5,
+    getStrokeStyle: (t) => `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95})`,
+    getShadowColor: () => `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`,
+    getShadowBlur: (t) => 3 + t * 6,
+    lineCap: 'butt',
+  }],
+  teardown: (ctx) => ctx.setLineDash([]),
+};
+
+const glowStrategy: RenderStrategy = {
+  getLayers: () => [
+    // 外发光层：大模糊 + 半透明
+    {
+      getLineWidth: (t) => 2 + t * 10,
+      getStrokeStyle: (t) => `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.25})`,
+      getShadowColor: () => `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`,
+      getShadowBlur: (t) => 30 + t * 40,
+    },
+    // 核心层：亮 + 窄
+    {
+      getLineWidth: (t) => 1 + t * 4,
+      getStrokeStyle: (t) => `rgba(255, 255, 255, ${t * 0.9})`,
+      getShadowColor: () => `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`,
+      getShadowBlur: (t) => 8 + t * 12,
+    },
+  ],
+};
+
+const gradientStrategy: RenderStrategy = {
+  getLayers: () => [{
+    getLineWidth: (t) => 1.5 + t * 6.5,
+    getStrokeStyle: (t) => {
+      const r = Math.round(trailColorR + (255 - trailColorR) * t);
+      const g = Math.round(trailColorG + (255 - trailColorG) * t);
+      const b = Math.round(trailColorB + (255 - trailColorB) * t);
+      return `rgba(${r}, ${g}, ${b}, ${t * 0.95})`;
+    },
+    getShadowColor: (t) => {
+      const r = Math.round(trailColorR + (255 - trailColorR) * t);
+      const g = Math.round(trailColorG + (255 - trailColorG) * t);
+      const b = Math.round(trailColorB + (255 - trailColorB) * t);
+      return `rgb(${r}, ${g}, ${b})`;
+    },
+    getShadowBlur: (t) => 4 + t * 8,
+  }],
+};
+
+const ghostStrategy: RenderStrategy = {
+  getLayers: () => {
+    const ghostLayers = [
+      { offset: -8, alpha: 0.15, width: 0.5 },
+      { offset: -4, alpha: 0.3, width: 0.7 },
+      { offset: 0, alpha: 1.0, width: 1.0 },
+    ];
+    return ghostLayers.map(layer => ({
+      getLineWidth: (t) => (1.5 + t * 6.5) * layer.width,
+      getStrokeStyle: (t) => `rgba(${trailColorR}, ${trailColorG}, ${trailColorB}, ${t * 0.95 * layer.alpha})`,
+      getShadowColor: () => `rgb(${trailColorR}, ${trailColorG}, ${trailColorB})`,
+      getShadowBlur: (t) => (4 + t * 8) * layer.width,
+      getOffset: () => ({ x: layer.offset, y: layer.offset }),
+    }));
+  },
+};
+
+const skinStrategies: Partial<Record<TrailSkin, RenderStrategy>> = {
+  solid: solidStrategy,
+  dashed: dashedStrategy,
+  glow: glowStrategy,
+  gradient: gradientStrategy,
+  ghost: ghostStrategy,
+};
 
 /** 每帧重绘：清空 + 按皮肤选择对应的渲染函数 */
 function draw(): void {
@@ -225,26 +227,9 @@ function draw(): void {
     return;
   }
 
-  switch (trailSkin) {
-    case 'dashed':
-      drawDashed(ctx);
-      break;
-    case 'glow':
-      drawGlow(ctx);
-      break;
-    case 'gradient':
-      drawGradient(ctx);
-      break;
-    case 'ghost':
-      drawGhost(ctx);
-      break;
-    case 'invisible':
-      drawInvisible(ctx);
-      break;
-    case 'solid':
-    default:
-      drawSolid(ctx);
-      break;
+  const strategy = skinStrategies[trailSkin];
+  if (strategy) {
+    renderTrail(ctx, strategy);
   }
 
   rafId = requestAnimationFrame(draw);
