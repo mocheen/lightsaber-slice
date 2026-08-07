@@ -12,7 +12,7 @@ import {
   TrailSkin,
   getTrailColor,
 } from './trail';
-import { startIdle, stopIdle, isIdleActive } from './idle';
+import { startIdle, stopIdle, isIdleActive, type IdlePath } from './idle';
 import { getEquipped } from '../shop/storage';
 import { getItemById } from '../shop/catalog';
 import {
@@ -224,7 +224,8 @@ export function activateIdle(): boolean {
   if (isIdleActive()) return false;
   // 互斥：先关手动模式
   if (active) deactivate();
-  return startIdle();
+  const idlePath = (cachedEquipped['idle-path'] ?? 'idle-path-bounce').replace('idle-path-', '') as IdlePath;
+  return startIdle(idlePath);
 }
 
 export function deactivateIdle(): boolean {
@@ -243,7 +244,7 @@ export function idleActive(): boolean {
 
 let cachedEquipped: Record<string, string> = {};
 
-/** 同步更新装备缓存并立即应用到拖尾颜色和皮肤 */
+/** 同步更新装备缓存并立即应用到拖尾颜色、皮肤和特效 */
 export function updateCachedEquipped(config: Record<string, string>): void {
   cachedEquipped = { ...config };
   const trailColorId = config['trail-color'];
@@ -261,6 +262,7 @@ export function updateCachedEquipped(config: Record<string, string>): void {
     const effect = slashEffectId.replace('slash-effect-', '') as SlashEffect;
     setSlashEffect(effect);
   }
+  // idle-path 仅用于挂机模式，无需运行时配置
 }
 
 /** 从 storage 异步加载装备到缓存（首次注入时用） */

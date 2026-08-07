@@ -1,12 +1,13 @@
 // 商城道具目录：所有品类、道具定义集中在此
 // 后续加新品类只需在此文件添加，其余代码自动适配
 
-export type ItemCategory = 'trail-color' | 'trail-skin' | 'slash-effect';
+export type ItemCategory = 'trail-color' | 'trail-skin' | 'slash-effect' | 'idle-path';
 
 export const ITEM_CATEGORIES: { key: ItemCategory; label: string }[] = [
   { key: 'trail-color', label: '轨迹改色' },
   { key: 'trail-skin', label: '轨迹皮肤' },
   { key: 'slash-effect', label: '斩击特效' },
+  { key: 'idle-path', label: '挂机路径' },
 ];
 
 export interface ShopItem {
@@ -141,6 +142,43 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: '闪电',
     description: '金色闪电迸发',
     price: 300,
+  },
+
+  // ── 挂机路径 ──────────────────────────────────────────
+  {
+    id: 'idle-path-bounce',
+    category: 'idle-path',
+    name: '边界反弹',
+    description: '碰到视口边缘反弹，经典老式 DVD 待机',
+    price: 0,
+  },
+  {
+    id: 'idle-path-spiral',
+    category: 'idle-path',
+    name: '螺旋',
+    description: '向外盘旋扩散，轨迹优雅',
+    price: 200,
+  },
+  {
+    id: 'idle-path-random',
+    category: 'idle-path',
+    name: '随机转向',
+    description: '不定时随机改变方向，不受边界约束',
+    price: 200,
+  },
+  {
+    id: 'idle-path-rain',
+    category: 'idle-path',
+    name: '猫跳',
+    description: '随机选点移动，抵达后停留片刻，再跳往下一个目标',
+    price: 200,
+  },
+  {
+    id: 'idle-path-sine',
+    category: 'idle-path',
+    name: '正弦',
+    description: '水平往返，正弦波形上下摆动',
+    price: 200,
   },
 ];
 
